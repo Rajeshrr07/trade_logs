@@ -28,15 +28,12 @@ const signupSchema = z
     path: ["confirmPassword"],
   });
 
-type SignInType = z.infer<typeof signinSchema>;
-type SignUpType = z.infer<typeof signupSchema>;
-
 export default function Auth() {
   const [loading, setLoading] = useState(false);
   const [showPwd, setShowPwd] = useState(false);
   const [showCmf, setShowCmf] = useState(false);
-  const [tab, setTab] = useState("signin");
   const router = useRouter();
+  const [tab, setTab] = useState("signin");
 
   const form = useForm({
     resolver: zodResolver(tab === "signup" ? signupSchema : signinSchema),
@@ -52,7 +49,6 @@ export default function Auth() {
 
   const onSubmit = async (data: any) => {
     setLoading(true);
-
     try {
       if (tab === "signup") {
         const res = await fetch("/api/auth/signup", {
@@ -62,12 +58,11 @@ export default function Auth() {
         });
 
         const result = await res.json();
-
         if (!res.ok) toast.error(result.message);
         else {
           toast.success("Signup successful!");
-          reset(); // clear fields
-          setTab("signin"); // auto switch tab
+          reset();
+          setTab("signin");
         }
       }
 
@@ -82,91 +77,83 @@ export default function Auth() {
         if (!res.ok) toast.error(result.message);
         else {
           toast.success("Login success!");
-          // Save token to localStorage (or use cookies later)
           localStorage.setItem("auth_token", result.token);
           localStorage.setItem("user", JSON.stringify(result.user));
 
-          setTimeout(() => {
-            router.push("/");
-          }, 100);
+          setTimeout(() => router.push("/"), 100);
         }
       }
     } catch {
       toast.error("Something went wrong");
     }
-
     setLoading(false);
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-[#030712] px-4 text-white">
-      <Card className="w-full max-w-md bg-[#0a0f1a] border border-white/10 rounded-2xl shadow-[0px_0px_30px_rgba(0,208,156,0.2)] p-6 backdrop-blur-lg transition-all duration-300">
-        <h1 className="text-3xl font-extrabold tracking-tight mb-2 bg-gradient-to-r from-[#00d09c] to-[#00a67d] bg-clip-text text-transparent">
-          Trade Journal
-        </h1>
+    <div className="flex items-center justify-center min-h-screen bg-white px-4">
+      <Card className="w-full max-w-md bg-white border border-gray-200 rounded-2xl shadow-lg p-6">
+        <h1 className="text-3xl font-bold mb-2 text-black">Trade Journal</h1>
 
-        <p className="text-sm text-white/60 mb-6">
+        <p className="text-sm text-gray-500 mb-6">
           Log your Indian market stock trades with insights & performance
           tracking.
         </p>
 
         <Tabs value={tab} onValueChange={setTab} className="w-full">
-          <TabsList className="flex w-full bg-white/5 border border-white/10 p-1 rounded-xl mb-6">
+          <TabsList className="flex w-full bg-gray-100 p-1 rounded-xl mb-6">
             <TabsTrigger
               value="signin"
-              className="w-full py-2 text-base font-bold text-white data-[state=active]:bg-[#00d09c] data-[state=active]:text-black rounded-lg transition-all"
+              className="w-full py-2 text-base font-semibold text-gray-700 data-[state=active]:bg-black data-[state=active]:text-white rounded-lg"
             >
               Sign In
             </TabsTrigger>
 
             <TabsTrigger
               value="signup"
-              className="w-full py-2 text-base font-bold text-white data-[state=active]:bg-[#00d09c] data-[state=active]:text-black rounded-lg transition-all"
+              className="w-full py-2 text-base font-semibold text-gray-700 data-[state=active]:bg-black data-[state=active]:text-white rounded-lg"
             >
               Sign Up
             </TabsTrigger>
           </TabsList>
 
-          {/* SIGN IN TAB */}
+          {/* SIGN IN */}
           <TabsContent value="signin" className="space-y-5">
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-white/70">
-                Email
-              </label>
-              <div className="relative mt-2">
+              <label className="text-xs font-medium text-gray-600">Email</label>
+              <div className="relative mt-1">
                 <Input
                   {...register("email")}
                   placeholder="you@gmail.com"
-                  className="w-full text-white bg-white/5 border border-white/10 h-12 pr-10 rounded-xl"
+                  className="w-full bg-gray-50 border border-gray-300 h-12 pr-10 rounded-xl text-gray-900"
                 />
-                <Mail className="absolute right-3 top-3 w-5 h-5 text-[#00d09c]/50" />
+                <Mail className="absolute right-3 top-3.5 w-5 h-5 text-gray-400" />
               </div>
               {errors.email && (
-                <p className="text-red-400 text-xs text-right mt-1">
+                <p className="text-red-500 text-xs text-right mt-1">
                   {errors.email.message}
                 </p>
               )}
             </div>
 
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-white/70">
+              <label className="text-xs font-medium text-gray-600">
                 Password
               </label>
-              <div className="relative mt-2">
+              <div className="relative mt-1">
                 <Input
                   {...register("password")}
                   type={showPwd ? "text" : "password"}
                   placeholder="••••••••"
-                  className="w-full text-white bg-white/5 border border-white/10 h-12 pr-10 rounded-xl"
+                  className="w-full bg-gray-50 border border-gray-300 h-12 pr-10 rounded-xl text-gray-900"
                 />
                 {showPwd ? (
                   <EyeOff
-                    className="absolute right-3 top-3 w-5 h-5 text-[#00d09c]/50 cursor-pointer"
+                    className="absolute right-3 top-3.5 w-5 h-5 text-gray-400 cursor-pointer"
                     onClick={() => setShowPwd(false)}
                   />
                 ) : (
                   <Eye
-                    className="absolute right-3 top-3 w-5 h-5 text-[#00d09c]/50 cursor-pointer"
+                    className="absolute right-3 top-3.5 w-5 h-5 text-gray-400 cursor-pointer"
                     onClick={() => setShowPwd(true)}
                   />
                 )}
@@ -176,63 +163,61 @@ export default function Auth() {
             <Button
               disabled={loading}
               onClick={handleSubmit(onSubmit)}
-              className="w-full bg-[#00d09c] text-black font-extrabold h-12 rounded-xl transition-all"
+              className="w-full bg-black text-white font-bold h-12 rounded-xl hover:shadow-md"
             >
               {loading ? "Signing in..." : "Login"}{" "}
               <span className="ml-2">→</span>
             </Button>
           </TabsContent>
 
-          {/* SIGN UP TAB */}
+          {/* SIGN UP */}
           <TabsContent value="signup" className="space-y-5">
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-white/70">
-                Email
-              </label>
-              <div className="relative mt-2">
+              <label className="text-xs font-medium text-gray-600">Email</label>
+              <div className="relative mt-1">
                 <Input
                   {...register("email")}
                   placeholder="you@gmail.com"
-                  className="w-full text-white bg-white/5 border border-white/10 h-12 pr-10 rounded-xl"
+                  className="w-full bg-gray-50 border border-gray-300 h-12 pr-10 rounded-xl text-gray-900"
                 />
-                <Mail className="absolute right-3 top-3 w-5 h-5 text-[#00d09c]/50" />
+                <Mail className="absolute right-3 top-3.5 w-5 h-5 text-gray-400" />
               </div>
             </div>
 
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-white/70">
+              <label className="text-xs font-medium text-gray-600">
                 Create Password
               </label>
-              <div className="relative mt-2">
+              <div className="relative mt-1">
                 <Input
                   {...register("password")}
                   type={showPwd ? "text" : "password"}
                   placeholder="Create password"
-                  className="w-full bg-white/5 text-white border border-white/10 h-12 pr-10 rounded-xl"
+                  className="w-full bg-gray-50 border border-gray-300 h-12 pr-10 rounded-xl text-gray-900"
                 />
-                <Lock className="absolute right-3 top-3 w-5 h-5 text-[#00d09c]/50" />
+                <Lock className="absolute right-3 top-3.5 w-5 h-5 text-gray-400" />
               </div>
             </div>
 
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-white/70">
+              <label className="text-xs font-medium text-gray-600">
                 Confirm Password
               </label>
-              <div className="relative mt-2">
+              <div className="relative mt-1">
                 <Input
                   {...register("confirmPassword")}
                   type={showCmf ? "text" : "password"}
                   placeholder="Confirm password"
-                  className="w-full text-white bg-white/5 border border-white/10 h-12 pr-10 rounded-xl"
+                  className="w-full bg-gray-50 border border-gray-300 h-12 pr-10 rounded-xl text-gray-900"
                 />
                 {showCmf ? (
                   <EyeOff
-                    className="absolute right-3 top-3 w-5 h-5 text-[#00d09c]/50 cursor-pointer"
+                    className="absolute right-3 top-3.5 w-5 h-5 text-gray-400 cursor-pointer"
                     onClick={() => setShowCmf(false)}
                   />
                 ) : (
                   <Eye
-                    className="absolute right-3 top-3 w-5 h-5 text-[#00d09c]/50 cursor-pointer"
+                    className="absolute right-3 top-3.5 w-5 h-5 text-gray-400 cursor-pointer"
                     onClick={() => setShowCmf(true)}
                   />
                 )}
@@ -240,7 +225,7 @@ export default function Auth() {
             </div>
 
             {errors.confirmPassword && (
-              <p className="text-red-400 text-xs text-right">
+              <p className="text-red-500 text-xs text-right">
                 {errors.confirmPassword.message}
               </p>
             )}
@@ -248,7 +233,7 @@ export default function Auth() {
             <Button
               disabled={loading}
               onClick={handleSubmit(onSubmit)}
-              className="w-full bg-[#00d09c] text-black font-extrabold h-12 rounded-xl transition-all duration-300 hover:shadow-[0px_0px_25px_rgba(0,208,156,0.7)]"
+              className="w-full bg-black text-white font-bold h-12 rounded-xl hover:shadow-md"
             >
               {loading ? "Creating..." : "Create Account"}{" "}
               <span className="ml-2">→</span>
